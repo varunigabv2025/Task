@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+model Service {
+  id Int @id
+  name String @unique
+  createdAt DateTime @default(now())
+  offers Offer[]
+  leads Lead[]
+  rotation Rotation?
+}
+
+model Provider {
+  id Int @id
+  name String @unique
+  active Boolean @default(true)
+  monthly Int @default(10)
+  remaining Int @default(10)
+  renewedAt DateTime?
+  createdAt DateTime @default(now())
+  offers Offer[]
+  assignments Assignment[]
+  payments Payment[]
+}
+
+model Offer {
+  providerId Int
+  serviceId Int
+  mandatory Boolean
+  createdAt DateTime @default(now())
+  provider Provider @relation(fields: [providerId], references: [id])
+  service Service @relation(fields: [serviceId], references: [id])
+  @@id([providerId, serviceId])
+  @@index([serviceId])
+}
+
+model Rotation {
+  serviceId Int @id
+  cursor Int @default(0)
+  createdAt DateTime @default(now())
+  service Service @relation(fields: [serviceId], references: [id])
+}
+
+model Lead {
+  id String @id @default(uuid())
+  name String
+  mobile String
+  city String
+  serviceId Int
+  description String
+  reason String?
+  allocatedAt DateTime?
+  createdAt DateTime @default(now())
+  service Service @relation(fields: [serviceId], references: [id])
+  assignments Assignment[]
+  @@unique([mobile, serviceId])
+  @@index([allocatedAt, createdAt])
+}
+
+model Assignment {
+  id String @id @default(uuid())
+  leadId String
+  providerId Int
+  createdAt DateTime @default(now())
+  provider Provider @relation(fields: [providerId], references: [id])
+  lead Lead @relation(fields: [leadId], references: [id])
+  notice Notice?
+  @@unique([leadId, providerId])
+  @@index([providerId, createdAt])
+}
+
+model Notice {
+  assignmentId String @id
+  attempts Int @default(0)
+  error String?
+  sentAt DateTime?
+  createdAt DateTime @default(now())
+  assignment Assignment @relation(fields: [assignmentId], references: [id])
+  @@index([sentAt])
+}
+
+model Payment {
+  id String @id @default(uuid())
+  providerId Int
+  status String @default("pending")
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+  provider Provider @relation(fields: [providerId], references: [id])
+  events PaymentEvent[]
+  @@index([providerId, createdAt])
+}
+
+model PaymentEvent {
+  id String @id
+  paymentId String
+  outcome String
+  applied Boolean
+  createdAt DateTime @default(now())
+  payment Payment @relation(fields: [paymentId], references: [id])
+  @@index([paymentId])
+}

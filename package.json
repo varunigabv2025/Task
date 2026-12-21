@@ -1,0 +1,35 @@
+{
+  "name": "prowider",
+  "private": true,
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "next dev",
+    "start": "next start",
+    "build": "next build --webpack",
+    "seed": "tsx prisma/seed.ts",
+    "test": "tsx --test tests/integration.ts",
+    "browser": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint app lib tests prisma"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.x",
+    "prisma": "6.19.x",
+    "next": "16",
+    "react": "19",
+    "react-dom": "19",
+    "zod": "3",
+    "tsx": "4"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "typescript": "5.9.x",
+    "eslint": "9",
+    "eslint-config-next": "16",
+    "tailwindcss": "4",
+    "@tailwindcss/postcss": "4",
+    "@playwright/test": "1"
+  }
+}
