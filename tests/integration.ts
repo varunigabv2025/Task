@@ -59,3 +59,51 @@ test('notification retries are independent',async()=>{
   assert.equal(await db.assignment.count(),3)
   assert.equal((await db.provider.aggregate({_sum:{remaining:true}}))._sum.remaining,77)
 })
+
+import {randomUUID,createHmac} from 'node:crypto'
+import {subscribe} from '../lib/payments'
+import {POST as payment} from '../app/api/webhook/payment-success/route'
+
+function send(paymentId:string,id=randomUUID(),outcome='success',valid=true,providerId=1){
+  const body=JSON.stringify({paymentId,id,outcome,providerId},null,2)
+  const sig=createHmac('sha256',process.env.WEBHOOK_SECRET!).update(body).digest('hex')
+  return payment(new Request('http://localhost/api/webhook/payment-success',{method:'POST',body,headers:{'x-signature':valid?sig:'incorrect'}}))
+}
+async function quota(){
+  return (await db.provider.findUniqueOrThrow({where:{id:1}})).remaining
+}
+test('signed events, terminal failures, replays and concurrent renewal',async()=>{
+  await reset()
+  await allocate(sample(1))
+  const failed=await subscribe({providerId:1})
+  assert.equal((await send(failed.id,randomUUID(),'success',false)).status,401)
+  assert.equal((await send(failed.id,randomUUID(),'success',true,2)).status,404)
+  assert.equal((await send(failed.id,randomUUID(),'failed')).status,200)
+  assert.equal((await (await send(failed.id)).json()).restored,false)
+  assert.equal(await quota(),9)
+  const p=await subscribe({providerId:1})
+  const id=randomUUID()
+  const results=await Promise.all(Array.from({length:10},()=>send(p.id,id).then(r=>r.json())))
+  assert.equal(results.filter(r=>r.restored).length,1)
+  assert.equal(await quota(),10)
+  await allocate(sample(2))
+  await send(p.id,id)
+  await send(p.id)
+  assert.equal(await quota(),9)
+  assert.equal(await db.paymentEvent.count({where:{paymentId:p.id}}),2)
+  const renewal=await subscribe({providerId:1})
+  const [r,a]=await Promise.all([send(renewal.id),allocate(sample(3))])
+  assert.equal((await r.json()).restored,true)
+  assert.equal(a.providers.length,3)
+  assert.ok([9,10].includes(await quota()))
+})
+test('too few rotating providers never consume quota or move cursor',async()=>{
+  await reset()
+  await db.provider.updateMany({where:{id:{in:[2,3]}},data:{remaining:0}})
+  const a=await allocate(sample(4))
+  assert.match(a.reason!,/Insufficient/)
+  assert.equal(await db.assignment.count(),0)
+  assert.equal(await quota(),10)
+  assert.equal((await db.rotation.findUniqueOrThrow({where:{serviceId:1}})).cursor,0)
+  await reset()
+})

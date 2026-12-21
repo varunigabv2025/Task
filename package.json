@@ -7,7 +7,7 @@
     "start": "next start",
     "build": "next build --webpack",
     "seed": "tsx prisma/seed.ts",
-    "test": "tsx --test tests/integration.ts",
+    "test": "node tests/rotation.mjs && tsx --test tests/integration.ts",
     "browser": "playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint app lib tests prisma"

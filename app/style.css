@@ -1,0 +1,39 @@
+@import "tailwindcss";
+:root{--ink:#142f29;--pine:#11634b;--line:#d9e4df}
+body{background:#f4f7f5;color:var(--ink);font:15px/1.55 Arial,sans-serif}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,main{max-width:1180px;margin:auto;padding:0 5%}
+nav,.row,.brand{display:flex;align-items:center;flex-wrap:wrap}
+nav{gap:28px;padding-block:19px;font-weight:600;font-size:14px}
+.brand{margin-right:auto;gap:10px;font-size:23px;letter-spacing:-1px}
+.brand span{background:var(--pine);color:white;border-radius:11px 11px 11px 2px;width:36px;text-align:center}
+a:hover{color:var(--pine);text-decoration:underline}
+main{padding-block:clamp(28px,6vw,86px)}
+.row{justify-content:space-between;gap:12px}
+.request{display:grid;grid-template-columns:2fr 3fr;gap:9%;align-items:center}
+aside svg{margin-top:36px;color:var(--pine);max-width:320px}
+small{font-weight:bold;text-transform:uppercase;letter-spacing:2px;color:var(--pine);font-size:11px}
+h1,h2,strong{font-weight:700}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.05em;margin:10px 0 16px}
+aside h1{font-size:clamp(48px,6vw,76px)}
+aside p{font-size:18px}
+h2{font-size:22px;letter-spacing:-.035em}
+p,.card span{color:#516860;margin-top:6px;overflow-wrap:anywhere}
+.panel,.card{border:1px solid var(--line);border-radius:18px;background:white;padding:clamp(18px,3vw,34px);box-shadow:0 5px 16px #18362d05;min-width:0}
+label{display:block;font-weight:600;font-size:14px;margin-top:17px}
+input:not([type=checkbox]),textarea,select{display:block;max-width:100%;margin-top:6px;background:white;border:1px solid #bfcdc7;padding:11px 12px;border-radius:9px;font-size:15px;font-weight:400}
+label :is(input:not([type=checkbox]),textarea,select){width:100%}
+button{background:var(--pine);color:white;font-weight:600;font-size:14px;padding:11px 17px;border-radius:10px;cursor:pointer}
+form button,label+.flex{margin-top:22px}
+button:hover:not(:disabled){background:#094733}
+button:disabled{opacity:.5;cursor:default}
+.secondary,.card{background:white;color:var(--ink);border:1px solid var(--line)}
+.card{text-align:left;padding:16px;display:grid;font-weight:400}
+.card strong{font-size:17px}
+.card[aria-pressed=true],button.card:hover,button.secondary:hover{background:#e4f5ec;border-color:var(--pine)}
+progress{width:100%;height:10px;margin-top:16px;accent-color:var(--pine)}
+table{width:100%;font-size:14px;text-align:left;margin-top:20px;min-width:720px}
+th,td{padding:14px 10px;border-bottom:1px solid var(--line);max-width:250px;overflow-wrap:anywhere}
+th{background:#f4f7f5}
+:focus-visible{outline:3px solid #239780;outline-offset:3px}
+@media(max-width:760px){.request{display:block}aside svg{display:none}aside{margin-bottom:22px}aside br{display:none}aside br:after{content:" "}nav{gap:14px;font-size:13px}.brand{width:100%}.card{padding:12px;font-size:13px}.row input{width:100%}}

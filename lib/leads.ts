@@ -1,3 +1,4 @@
+import {selectProviders} from './rotation.mjs'
 import {db,locked,Problem} from './db'
 import {enquiry} from './input'
 
@@ -17,17 +18,8 @@ export async function allocate(input:unknown,retryId?:string,fail=false){
     if(lead.allocatedAt) throw new Problem('Already assigned',409)
     const {id,serviceId}=lead
     const offers=await tx.offer.findMany({where:{serviceId},include:{provider:true},orderBy:{providerId:'asc'}})
-    const required=offers.filter(x=>x.mandatory)
-    const pool=offers.filter(x=>!x.mandatory)
-    const eligible=({provider:p}:typeof offers[number])=>p.active && p.remaining>0
-    const missing=required.find(x=>!eligible(x))
-    const selected=required.map(x=>x.providerId)
-    let {cursor}=await tx.rotation.findUniqueOrThrow({where:{serviceId}})
-    for(let i=0;i<pool.length && selected.length<3;i++){
-      const offer=pool[cursor]
-      cursor=(cursor+1)%pool.length
-      if(eligible(offer)) selected.push(offer.providerId)
-    }
+    const rotation=await tx.rotation.findUniqueOrThrow({where:{serviceId}})
+    const {selected,missing,cursor}=selectProviders(offers,rotation.cursor)
     if(missing || selected.length!==3){
       const reason=missing?missing.provider.name+' is mandatory and '+(missing.provider.active?'out of quota':'inactive'):'Insufficient eligible providers'
       await tx.lead.update({where:{id},data:{reason}})
